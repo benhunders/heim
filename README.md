@@ -4,7 +4,7 @@ Calm, large-tile home screen for Google TV / Android TV, adapted for older users
 
 Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 
-## Current features (v1.2)
+## Current features (v1.3)
 
 - High-contrast theme and larger type
 - Larger tiles (4 columns)
@@ -40,3 +40,6 @@ Release is signed with the debug key. minSdk 28.
 ## License
 
 MIT
+
+- Last status view in Customize
+- About page with version
