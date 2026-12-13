@@ -12,6 +12,13 @@ class LauncherPrefs(context: Context) {
     fun favorites(): List<String>? =
         prefs.getString(KEY_FAVORITES, null)?.split('\n')?.filter { it.isNotBlank() }
 
+    /** Which version of the default dock the saved favorites were last set from. 0 = before versioning. */
+    fun dockDefaultsVersion(): Int = prefs.getInt(KEY_DOCK_DEFAULTS_VERSION, 0)
+
+    fun setDockDefaultsVersion(version: Int) {
+        prefs.edit { putInt(KEY_DOCK_DEFAULTS_VERSION, version) }
+    }
+
     fun saveFavorites(packages: List<String>) {
         prefs.edit { putString(KEY_FAVORITES, packages.joinToString("\n")) }
     }
@@ -61,5 +68,6 @@ class LauncherPrefs(context: Context) {
         const val KEY_HIDDEN = "hidden"
         const val KEY_PIN = "caregiver_pin"
         const val KEY_HINT = "hint_shown"
+        const val KEY_DOCK_DEFAULTS_VERSION = "dock_defaults_version"
     }
 }

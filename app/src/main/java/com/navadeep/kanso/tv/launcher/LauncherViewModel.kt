@@ -4,9 +4,12 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.navadeep.kanso.tv.launcher.data.AppRepository
+import com.navadeep.kanso.tv.launcher.data.DefaultDock
 import com.navadeep.kanso.tv.launcher.data.LauncherApp
 import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.SortMode
+import com.navadeep.kanso.tv.launcher.data.UrlShortcut
+import com.navadeep.kanso.tv.launcher.data.UrlShortcuts
 import com.navadeep.kanso.tv.launcher.data.WallpaperSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -62,6 +65,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private val urlShortcuts by lazy { UrlShortcuts.all.map { UrlShortcuts.asLauncherApp(getApplication(), it) } }
+
     private fun rebuild() = _state.update { current ->
         build(allApps).copy(loaded = current.loaded, movingKey = current.movingKey, movingInGrid = current.movingInGrid)
     }
@@ -82,7 +87,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val (hiddenApps, visible) = all.partition { it.packageName in hidden }
         val sortMode = prefs.sortMode()
         return LauncherState(
-            favorites = favoritePackages(all).mapNotNull { byPackage[it] }.filter { it.packageName !in hidden },
+            favorites = favoritePackages(all).mapNotNull { byPackage[it] }.filter { it.packageName !in hidden } +
+                // URL shortcuts (e.g. TV5) follow the favorite apps.
+                urlShortcuts,
             apps = visible.sortedWith(sortMode.comparator()),
             sortMode = sortMode,
             wallpaperSource = prefs.wallpaperSource(),
@@ -90,13 +97,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    /** Saved favorites; the first time, popular installed streaming apps. */
+    /**
+     * Saved favorites. On first run, and once after the default dock changes version, the dock is
+     * reset to the installed default apps. After that the user's own changes are kept.
+     */
     private fun favoritePackages(apps: List<LauncherApp>): List<String> {
-        prefs.favorites()?.let { return it }
-        if (apps.isEmpty()) return emptyList()
+        val saved = prefs.favorites()
+        if (saved != null && prefs.dockDefaultsVersion() >= DOCK_DEFAULTS_VERSION) return saved
+        if (apps.isEmpty()) return saved.orEmpty()
         val installed = apps.mapTo(HashSet()) { it.packageName }
-        val seed = DefaultFavorites.filter { it in installed }.take(DEFAULT_FAVORITE_COUNT)
+        val seed = DefaultDock.defaults(installed)
         prefs.saveFavorites(seed)
+        prefs.setDockDefaultsVersion(DOCK_DEFAULTS_VERSION)
         return seed
     }
 
@@ -153,7 +165,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             prefs.setSortMode(SortMode.Custom)
             _state.update { it.copy(sortMode = SortMode.Custom) }
         } else {
-            val shown = current.favorites.map { it.packageName }
+            val shown = current.favorites.map { it.packageName }.filterNot(UrlShortcut::isShortcut)
             // Favorites that aren't shown right now (hidden or uninstalled) keep their place after the rest.
             prefs.saveFavorites(shown + prefs.favorites().orEmpty().filter { it !in shown })
         }
@@ -175,18 +187,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     private companion object {
-        const val DEFAULT_FAVORITE_COUNT = 5
+        /** Bump when [DefaultDock] changes, so existing installs get the new default dock once. */
+        const val DOCK_DEFAULTS_VERSION = 2
 
-        /** Installed ones become the first favorites, in this order, until the user picks their own. */
-        val DefaultFavorites = listOf(
-            "com.google.android.youtube.tv",
-            "com.netflix.ninja",
-            "com.amazon.amazonvideo.livingroom",
-            "com.disney.disneyplus",
-            "com.spotify.tv.android",
-            "com.google.android.youtube.tvmusic",
-            "com.google.android.apps.tv.dreamx", // ambient
-            "com.android.chrome", // browser
-        )
     }
 }

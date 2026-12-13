@@ -1,6 +1,5 @@
 package com.navadeep.kanso.tv.launcher.ui
 
-import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +22,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -60,6 +57,9 @@ class LaunchTransition internal constructor(private val scope: CoroutineScope) {
     private var phase by mutableStateOf(Phase.Idle)
     private var job: Job? = null
     private var paused = false
+
+    /** Whether the overlay window should exist: from the start of an opening until the return ends. */
+    internal val showing: Boolean get() = phase != Phase.Idle
 
     /** The app opening, or being returned from; null when nothing is showing. */
     internal var app by mutableStateOf<LauncherApp?>(null)
@@ -134,20 +134,23 @@ fun rememberLaunchTransition(): LaunchTransition {
     return transition
 }
 
-/** Draws the opening over the whole screen, in its own window, while one is playing. */
+/**
+ * Draws the opening over the whole screen, in its own window, while one is playing.
+ *
+ * The window exists only while [LaunchTransition.showing]. An idle window, even one that is empty
+ * or marked invisible, can keep its last frame on screen: the launched tile, at the size and place
+ * it had on the focused dock, hidden there behind the real tile and visible as a ghost once the dock
+ * drops away on the artwork view.
+ */
 @Composable
 fun LaunchOverlay(transition: LaunchTransition) {
-    // The window always exists, sized to nothing while idle: creating it on OK costs ~150ms,
-    // which would swallow the start of the opening. Not focusable, so keys keep going to the home screen.
+    if (!transition.showing) return
+    // Not focusable, so keys keep going to the home screen.
     Popup(
         popupPositionProvider = TopLeft,
         properties = PopupProperties(focusable = false, clippingEnabled = false),
     ) {
         val app = transition.app
-        // Hidden outright while idle: an emptied window can keep showing its last frame (the tile
-        // where the return left it), stuck over the home screen.
-        val window = LocalView.current.rootView
-        SideEffect { window.visibility = if (app != null) View.VISIBLE else View.INVISIBLE }
         if (app != null) Opening(transition, app, transition.wash)
     }
 }

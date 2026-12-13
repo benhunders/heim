@@ -13,6 +13,8 @@ class HomeHealthReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
         if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        com.navadeep.kanso.tv.launcher.remote.RemoteSupportService.startIfConfigured(context)
+        com.navadeep.kanso.tv.launcher.remote.RemoteSupportService.schedulePeriodicCheck(context)
         if (HomeSwitcher.isKansoHome(context)) {
             Log.i(TAG, "Already home; nothing to do")
             return
