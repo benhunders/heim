@@ -76,6 +76,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.navadeep.kanso.tv.launcher.LauncherViewModel
+import com.navadeep.kanso.tv.launcher.data.CaregiverContact
 import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.AppActions.startApp
@@ -117,6 +118,7 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
     var showCustomize by remember { mutableStateOf(false) }
     var pinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val prefs = remember { LauncherPrefs(context) }
+    val contact = remember { CaregiverContact(context) }
     var wallpaperCaption by remember { mutableStateOf<String?>(null) }
     val wallpaperOpaque = remember { mutableStateOf(false) }
     // "My images" needs photo access; ask when it's picked, and switch once it's granted.
@@ -292,6 +294,7 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                                 if (prefs.isLocked()) pinAction = { showCustomize = true }
                                 else showCustomize = true
                             },
+                            onDialCaregiver = { contact.dial(context) },
                             onOpenSettings = {
                                 if (prefs.isLocked()) pinAction = { AppActions.openSystemSettings(context) }
                                 else AppActions.openSystemSettings(context)
