@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import com.navadeep.kanso.tv.core.HomeSwitcher
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.SortMode
@@ -136,6 +137,7 @@ fun CustomizePanel(
                             value = phoneInput,
                             onValueChange = { phoneInput = it; phoneSaved = false },
                             label = "Phone",
+                            keyboardType = KeyboardType.Phone,
                         )
                         Button(onClick = {
                             contact.setPhone(phoneInput)
