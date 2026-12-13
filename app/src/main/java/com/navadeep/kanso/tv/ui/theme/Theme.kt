@@ -6,18 +6,19 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.darkColorScheme
 
 object KansoColors {
-    val Background = Color(0xFF05060B)
+    // Higher contrast for older eyes
+    val Background = Color(0xFF000000)
     val GlowA = Color(0xFF3B3FD8)
     val GlowB = Color(0xFF0E8F8A)
     val GlowC = Color(0xFF8A3FD8)
     val GlowD = Color(0xFF1B4FD8)
-    val Surface = Color(0xFF14161D)
-    val SurfaceRaised = Color(0xFF1C1F28)
-    val OnSurface = Color(0xFFF2F3F7)
-    val OnSurfaceMuted = Color(0xFF9097A6)
-    val Accent = Color(0xFF8FA8FF)
-    val Danger = Color(0xFFFF7A7A)
-    val FocusRing = Color(0xFFF5F6FA)
+    val Surface = Color(0xFF0A0A0A)
+    val SurfaceRaised = Color(0xFF1A1A1A)
+    val OnSurface = Color(0xFFFFFFFF)
+    val OnSurfaceMuted = Color(0xFFCCCCCC)
+    val Accent = Color(0xFFB0C4FF)
+    val Danger = Color(0xFFFF6B6B)
+    val FocusRing = Color(0xFFFFFFFF)
 }
 
 @Composable
@@ -25,7 +26,7 @@ fun KansoTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = KansoColors.Accent,
-            onPrimary = Color(0xFF0B1030),
+            onPrimary = Color(0xFF000000),
             secondary = KansoColors.GlowB,
             background = KansoColors.Background,
             onBackground = KansoColors.OnSurface,
