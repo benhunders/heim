@@ -50,6 +50,9 @@ class LauncherPrefs(context: Context) {
     fun setCaregiverPin(pin: String) { prefs.edit { putString(KEY_PIN, pin) } }
     fun isLocked(): Boolean = caregiverPin().isNotBlank()
 
+    fun hintShown(): Boolean = prefs.getBoolean(KEY_HINT, false)
+    fun setHintShown() { prefs.edit { putBoolean(KEY_HINT, true) } }
+
     private companion object {
         const val KEY_WALLPAPER = "wallpaper"
         const val KEY_CUSTOM_ORDER = "custom_order"
@@ -57,5 +60,6 @@ class LauncherPrefs(context: Context) {
         const val KEY_FAVORITES = "favorites"
         const val KEY_HIDDEN = "hidden"
         const val KEY_PIN = "caregiver_pin"
+        const val KEY_HINT = "hint_shown"
     }
 }
