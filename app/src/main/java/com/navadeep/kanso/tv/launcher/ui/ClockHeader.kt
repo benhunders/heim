@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ private data class ClockText(val time: String, val meridiem: String?, val date: 
 fun ClockHeader(
     onOpenCustomize: () -> Unit,
     onOpenSettings: () -> Unit,
+    onDialCaregiver: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** The wallpaper's title and credit, shown under the date while [captionAlpha] > 0. */
     caption: String? = null,
@@ -98,7 +100,12 @@ fun ClockHeader(
 
 @Composable
 private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    IconButton(
+    if (onDialCaregiver != null) {
+                IconButton(onClick = onDialCaregiver) {
+                    Icon(Icons.Outlined.Call, contentDescription = "Call caregiver")
+                }
+            }
+            IconButton(
         onClick = withClickSound(onClick),
         modifier = Modifier
             .navigationSound()
