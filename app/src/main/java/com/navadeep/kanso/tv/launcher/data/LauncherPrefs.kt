@@ -45,11 +45,17 @@ class LauncherPrefs(context: Context) {
         prefs.edit { putString(KEY_CUSTOM_ORDER, packages.joinToString("\n")) }
     }
 
+    // Caregiver PIN (empty = unlocked). Plain text for local senior use.
+    fun caregiverPin(): String = prefs.getString(KEY_PIN, "") ?: ""
+    fun setCaregiverPin(pin: String) { prefs.edit { putString(KEY_PIN, pin) } }
+    fun isLocked(): Boolean = caregiverPin().isNotBlank()
+
     private companion object {
         const val KEY_WALLPAPER = "wallpaper"
         const val KEY_CUSTOM_ORDER = "custom_order"
         const val KEY_SORT = "sort"
         const val KEY_FAVORITES = "favorites"
         const val KEY_HIDDEN = "hidden"
+        const val KEY_PIN = "caregiver_pin"
     }
 }

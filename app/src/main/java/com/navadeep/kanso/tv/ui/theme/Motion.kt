@@ -96,7 +96,7 @@ object Motion {
 /** Home screen measurements. */
 object Dimens {
     val EdgePadding = 56.dp
-    const val Columns = 5
+    const val Columns = 4
     val TileGap = 24.dp
     val RowGap = 6.dp
     val TileCorner = 14.dp
