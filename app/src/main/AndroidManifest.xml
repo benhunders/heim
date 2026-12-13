@@ -71,6 +71,10 @@
         <activity
             android:name=".launcher.data.UrlWebViewActivity"
             android:exported="false" />
+        <activity
+            android:name=".launcher.data.StreamPlayerActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
 
         <service
             android:name=".core.KansoAccessibilityService"

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.navadeep.kanso.tv.launcher.data.AppRepository
+import com.navadeep.kanso.tv.launcher.data.DefaultDock
 import com.navadeep.kanso.tv.launcher.data.LauncherApp
 import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.SortMode
@@ -96,13 +97,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    /** Saved favorites; the first time, popular installed streaming apps. */
+    /**
+     * Saved favorites. On first run, and once after the default dock changes version, the dock is
+     * reset to the installed default apps. After that the user's own changes are kept.
+     */
     private fun favoritePackages(apps: List<LauncherApp>): List<String> {
-        prefs.favorites()?.let { return it }
-        if (apps.isEmpty()) return emptyList()
+        val saved = prefs.favorites()
+        if (saved != null && prefs.dockDefaultsVersion() >= DOCK_DEFAULTS_VERSION) return saved
+        if (apps.isEmpty()) return saved.orEmpty()
         val installed = apps.mapTo(HashSet()) { it.packageName }
-        val seed = DefaultFavorites.filter { it in installed }.take(DEFAULT_FAVORITE_COUNT)
+        val seed = DefaultDock.defaults(installed)
         prefs.saveFavorites(seed)
+        prefs.setDockDefaultsVersion(DOCK_DEFAULTS_VERSION)
         return seed
     }
 
@@ -181,18 +187,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     private companion object {
-        const val DEFAULT_FAVORITE_COUNT = 5
+        /** Bump when [DefaultDock] changes, so existing installs get the new default dock once. */
+        const val DOCK_DEFAULTS_VERSION = 2
 
-        /** Installed ones become the first favorites, in this order, until the user picks their own. */
-        val DefaultFavorites = listOf(
-            "com.google.android.youtube.tv",
-            "com.netflix.ninja",
-            "com.amazon.amazonvideo.livingroom",
-            "com.disney.disneyplus",
-            "com.spotify.tv.android",
-            "com.google.android.youtube.tvmusic",
-            "com.google.android.apps.tv.dreamx", // ambient
-            "com.android.chrome", // browser
-        )
     }
 }
