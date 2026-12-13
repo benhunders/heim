@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -113,8 +114,14 @@ class LaunchTransition internal constructor(private val scope: CoroutineScope) {
         if (phase == Phase.Away) {
             job?.cancel()
             job = scope.launch { comeBack() }
+        } else if (phase == Phase.Returning && job?.isActive != true) {
+            // The return was cut off (e.g. the composition stopped while it played), so finish it now.
+            job = scope.launch { comeBack() }
         }
     }
+
+    /** True while an opening, the away state or a return is showing. */
+    internal val showing: Boolean get() = phase != Phase.Idle
 
     private suspend fun comeBack() {
         phase = Phase.Returning
@@ -147,7 +154,21 @@ fun LaunchOverlay(transition: LaunchTransition) {
         // Hidden outright while idle: an emptied window can keep showing its last frame (the tile
         // where the return left it), stuck over the home screen.
         val window = LocalView.current.rootView
-        SideEffect { window.visibility = if (app != null) View.VISIBLE else View.INVISIBLE }
+        fun syncWindow() {
+            window.visibility = if (transition.showing) View.VISIBLE else View.INVISIBLE
+        }
+        SideEffect { syncWindow() }
+        // Coming back to the launcher (e.g. HOME after returning from the player) can show the popup
+        // window again with its last frame. Hide it again whenever the activity resumes while idle.
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { syncWindow() }
+        DisposableEffect(window) {
+            val listener = object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = syncWindow()
+                override fun onViewDetachedFromWindow(v: View) {}
+            }
+            window.addOnAttachStateChangeListener(listener)
+            onDispose { window.removeOnAttachStateChangeListener(listener) }
+        }
         if (app != null) Opening(transition, app, transition.wash)
     }
 }
