@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -126,7 +127,11 @@ fun SidePanel(
                         .recordKeysForSounds()
                         .padding(horizontal = 12.dp, vertical = 16.dp),
                 ) {
-                    content(state)
+                    // The panel background is a plain Box colour, not a Surface, so text would
+                    // otherwise fall back to the default black content colour.
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                        content(state)
+                    }
                 }
             }
         }
