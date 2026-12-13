@@ -44,6 +44,8 @@ private enum class Page(val title: String) {
     Sort("Sort Apps"),
     Pin("Caregiver PIN"),
     Phone("Caregiver Phone"),
+    Status("Last status"),
+    About("About"),
 }
 
 /**
@@ -110,6 +112,19 @@ fun CustomizePanel(
                     }
                     Page.Time -> Options(PreviewTime.entries, WeatherPreview.time, { it.label }) { WeatherPreview.time = it }
                     Page.Sort -> Options(SortMode.entries, sort, { it.title }, onSort)
+                    Page.Status -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        val last = remember {
+                            context.getSharedPreferences("launcher", android.content.Context.MODE_PRIVATE)
+                                .getString("last_status", "none") ?: "none"
+                        }
+                        Text("Last remote status")
+                        Text(last)
+                    }
+                    Page.About -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text("Kanso TV")
+                        Text("Version 1.3")
+                        Text("Senior / caregiver home")
+                    }
                     Page.Phone -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Caregiver phone (for quick dial)")
                         TextField(
