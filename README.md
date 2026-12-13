@@ -4,14 +4,17 @@ Calm, large-tile home screen for Google TV / Android TV, adapted for older users
 
 Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 
-## Senior / caregiver features
+## Current features (v1.1)
 
 - High-contrast theme and larger type
 - Larger tiles (4 columns)
 - Caregiver PIN (set in Customize; empty = unlocked) gates Customize and Settings
-- Caregiver phone number (set in Customize) for quick dial
+- “Caregiver lock on” label on the clock header when a PIN is set
+- Caregiver phone number (set in Customize) + Call button on the clock header (only when a number is set)
+- First-run hint pointing at the Call button
 - HomeHealthReceiver re-asserts accessibility home takeover after boot / update
-- RemoteAgentStub logs home status (ready for later remote agent)
+- On first launch, a few stock system apps are hidden by default
+- RemoteAgentStub logs home-takeover state, version, and package (ready for later remote agent)
 
 ## Install on Google TV Streamer 4K
 
@@ -36,9 +39,3 @@ Release is signed with the debug key. minSdk 28.
 ## License
 
 MIT
-
-## Notes
-- On first launch, a few stock system apps are hidden by default for a cleaner view.
-
-## Version
-1.1 — senior defaults, caregiver PIN + phone, lock status, system hide, remote status log.
