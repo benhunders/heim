@@ -105,6 +105,7 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
     if (onDialCaregiver != null) {
                 IconButton(onClick = onDialCaregiver) {
                     Icon(Icons.Outlined.Call, contentDescription = "Call caregiver")
+                    Text("Call", style = MaterialTheme.typography.labelMedium, color = KansoColors.OnSurface)
                 }
             }
             IconButton(
