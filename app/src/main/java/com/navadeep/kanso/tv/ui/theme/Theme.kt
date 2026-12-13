@@ -18,7 +18,7 @@ object KansoColors {
     val OnSurfaceMuted = Color(0xFFCCCCCC)
     val Accent = Color(0xFFB0C4FF)
     val Danger = Color(0xFFFF6B6B)
-    val FocusRing = Color(0xFFFFFFFF)
+    val FocusRing = Color(0xFFFFFFFF) // thicker usage elsewhere
 }
 
 @Composable

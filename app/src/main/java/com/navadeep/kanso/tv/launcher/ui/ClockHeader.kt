@@ -29,6 +29,7 @@ import androidx.tv.material3.IconButton
 import androidx.tv.material3.IconButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.ui.theme.KansoColors
 import kotlinx.coroutines.delay
 import java.time.LocalDateTime
@@ -39,6 +40,7 @@ private data class ClockText(val time: String, val meridiem: String?, val date: 
 /** The time, large and quiet, with the date as one line under it; customize and settings on the right. */
 @Composable
 fun ClockHeader(
+    locked: Boolean = false,
     onOpenCustomize: () -> Unit,
     onOpenSettings: () -> Unit,
     onDialCaregiver: (() -> Unit)? = null,
