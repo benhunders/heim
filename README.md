@@ -39,3 +39,6 @@ MIT
 
 ## Notes
 - On first launch, a few stock system apps are hidden by default for a cleaner view.
+
+## Version
+1.1 — senior defaults, caregiver PIN + phone, lock status, system hide, remote status log.
