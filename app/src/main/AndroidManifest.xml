@@ -13,6 +13,10 @@
     <!-- Downloads the curated wallpapers. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Remote support status endpoint, kept up by a foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Lets Customize switch the Home button between Kanso and the TV's home screen. Granted over adb. -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
@@ -75,6 +79,15 @@
             android:name=".launcher.data.StreamPlayerActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+
+        <service
+            android:name=".launcher.remote.RemoteSupportService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Read-only status endpoint for remote support, reachable only on the Tailscale address" />
+        </service>
 
         <service
             android:name=".core.KansoAccessibilityService"

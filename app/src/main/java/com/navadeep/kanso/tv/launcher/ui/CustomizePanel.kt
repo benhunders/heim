@@ -130,6 +130,7 @@ fun CustomizePanel(
                         Text("Heim")
                         Text("Version $version")
                         Text("Senior home for Google TV. Caregiver PIN, call, and home takeover.")
+                        RemoteSupportLines()
                     }
                     Page.Phone -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Caregiver phone (for quick dial)")
