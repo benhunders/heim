@@ -81,6 +81,9 @@ import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.AppActions.startApp
 import com.navadeep.kanso.tv.launcher.data.LauncherApp
+import com.navadeep.kanso.tv.launcher.data.UrlShortcut
+import com.navadeep.kanso.tv.launcher.data.UrlShortcuts
+import com.navadeep.kanso.tv.launcher.data.openUrlShortcut
 import com.navadeep.kanso.tv.launcher.weather.WeatherLayer
 import com.navadeep.kanso.tv.ui.theme.Dimens
 import com.navadeep.kanso.tv.ui.theme.Motion
@@ -165,7 +168,13 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
     val homeAnchor = remember { FocusRequester() }
     val opening = rememberLaunchTransition()
     fun openApp(app: LauncherApp, from: Rect?) {
-        if (state.movingKey == null) opening.open(app, from) { context.startApp(viewModel.launchIntent(app)) }
+        if (state.movingKey != null) return
+        val shortcut = UrlShortcuts.find(app.packageName)
+        if (shortcut != null) {
+            opening.open(app, from) { openUrlShortcut(context, shortcut); true }
+        } else {
+            opening.open(app, from) { context.startApp(viewModel.launchIntent(app)) }
+        }
     }
     val dockKeys = state.favorites.map { DOCK + it.packageName }
     val gridKeys = state.apps.map { ALL + it.packageName } +
@@ -338,7 +347,7 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                             onTileFocused = { index, app -> onTileFocused(DOCK + app.packageName, index, app) },
                             onLaunch = ::openApp,
                             onMenu = { app ->
-                                if (state.movingKey == null) {
+                                if (state.movingKey == null && !UrlShortcut.isShortcut(app.packageName)) {
                                     menuApp = app
                                     menuFromGrid = false
                                 }
