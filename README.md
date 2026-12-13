@@ -1,21 +1,27 @@
 # Home (Kanso fork) for Google TV
 
-Calm, large-tile home screen for Google TV / Android TV, adapted for older users and remote support.
+Calm, large-tile home screen for Google TV / Android TV, adapted for older users.
 
 Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 
-## Current features (v1.3)
+Package: `com.navadeep.kanso.tv`. Current version: 1.4.
 
-- High-contrast theme and larger type
-- Larger tiles (4 columns)
-- Caregiver PIN (set in Customize; empty = unlocked) gates Customize and Settings
-- “Caregiver lock on” label on the clock header when a PIN is set
-- Caregiver phone number (set in Customize) + Call button on the clock header (only when a number is set)
-- First-run hint pointing at the Call button
-- HomeHealthReceiver re-asserts accessibility home takeover after boot / update
-- On first launch, a few stock system apps are hidden by default
-- RemoteAgentStub logs home-takeover state, version, and package, and stores last status (ready for later remote agent)
-- Larger Call button with label
+## Shipped
+
+- High-contrast theme, larger type, 4-column tiles
+- Dock of favorite apps (YouTube, Netflix, Prime Video, Disney+, Spotify, YouTube Music, ambient mode, Chrome when installed)
+- Caregiver PIN. Empty means unlocked. When set, Customize and Settings ask for it
+- "Caregiver lock on" under the clock while a PIN is set
+- Caregiver phone, set in Customize. Call button appears on the clock only when a number is saved
+- First-run hint
+- Home button takeover, plus a boot/update check that puts Kanso back if it was already chosen
+- A few stock system packages hidden on first launch
+- Customize pages for last status and About
+- Status log on each open (`RemoteAgent` in logcat, also stored for the status page)
+
+## Not in this build
+
+Live remote control (a caregiver phone changing the box over the network) needs an endpoint you choose. The app only records local status today. It does not open a server, MQTT broker, or cloud account.
 
 ## Install on Google TV Streamer 4K
 
@@ -25,9 +31,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell pm grant com.navadeep.kanso.tv android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Open the app → Customize → Home Screen to take over Home, or enable the accessibility service.
-
-Package: `com.navadeep.kanso.tv`
+Open the app, then Customize, then Home Screen, and choose Kanso. Or turn on the Kanso accessibility service.
 
 ## Build
 
@@ -40,6 +44,3 @@ Release is signed with the debug key. minSdk 28.
 ## License
 
 MIT
-
-- Last status view in Customize
-- About page with version

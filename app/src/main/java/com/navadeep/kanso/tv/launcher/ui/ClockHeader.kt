@@ -92,8 +92,28 @@ fun ClockHeader(
                         .graphicsLayer { alpha = captionAlpha() },
                 )
             }
+            if (locked) {
+                Text(
+                    "Caregiver lock on",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = KansoColors.Accent,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
+        if (onDialCaregiver != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeaderButton(Icons.Outlined.Call, "Call caregiver", onDialCaregiver)
+                Text(
+                    "Call",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = KansoColors.OnSurface,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            Spacer(Modifier.width(16.dp))
+        }
         HeaderButton(Icons.Outlined.Tune, "Customize", onOpenCustomize)
         Spacer(Modifier.width(12.dp))
         HeaderButton(Icons.Outlined.Settings, "Settings", onOpenSettings)
@@ -102,13 +122,7 @@ fun ClockHeader(
 
 @Composable
 private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    if (onDialCaregiver != null) {
-                IconButton(onClick = onDialCaregiver) {
-                    Icon(Icons.Outlined.Call, contentDescription = "Call caregiver", modifier = Modifier.size(28.dp))
-                    Text("Call", style = MaterialTheme.typography.labelMedium, color = KansoColors.OnSurface)
-                }
-            }
-            IconButton(
+    IconButton(
         onClick = withClickSound(onClick),
         modifier = Modifier
             .navigationSound()

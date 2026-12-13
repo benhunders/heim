@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         launcherViewModel.refresh()
+        RemoteAgentStub.heartbeat(this)
     }
 
     override fun onDestroy() {
