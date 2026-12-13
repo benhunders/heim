@@ -172,11 +172,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             "com.google.android.youtube.tv",
             "com.netflix.ninja",
             "com.amazon.amazonvideo.livingroom",
-            "in.startv.hotstar",
             "com.disney.disneyplus",
-            "com.crunchyroll.crunchyroid",
             "com.spotify.tv.android",
             "com.google.android.youtube.tvmusic",
+            "com.google.android.apps.tv.dreamx", // ambient
+            "com.android.chrome", // browser
         )
     }
 }
