@@ -16,6 +16,6 @@ object RemoteAgentStub {
         val version = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "?"
-        Log.i(TAG, "status home=$home version=$version")
+        Log.i(TAG, "status home=$home version=$version package=${context.packageName}")
     }
 }
