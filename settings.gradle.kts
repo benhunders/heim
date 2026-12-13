@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Kanso"
+rootProject.name = "Heim"
 include(":app")
  

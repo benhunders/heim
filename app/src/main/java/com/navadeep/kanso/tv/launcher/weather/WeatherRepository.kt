@@ -165,7 +165,7 @@ class WeatherRepository(context: Context) {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 10_000
         connection.readTimeout = 10_000
-        connection.setRequestProperty("User-Agent", "Kanso-TV-Launcher")
+        connection.setRequestProperty("User-Agent", "Heim")
         try {
             check(connection.responseCode == 200) { "HTTP ${connection.responseCode} from $url" }
             return connection.inputStream.bufferedReader().use { it.readText() }
