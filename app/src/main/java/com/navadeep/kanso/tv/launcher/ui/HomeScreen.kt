@@ -302,6 +302,12 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                                     inGrid.value = false
                                     homeView = true
                                 }
+                            }
+                            // Down from anything in the home view (the anchor or a header button) goes
+                            // straight to the first favorite; left to the default search, the header's
+                            // Down would stop on the invisible anchor first.
+                            .onPreviewKeyEvent { event ->
+                                event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown && toFirstFavorite()
                             },
                     ) {
                         ClockHeader(
@@ -327,9 +333,6 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                                 .fillMaxWidth()
                                 .height(1.dp)
                                 .focusRequester(homeAnchor)
-                                .onPreviewKeyEvent { event ->
-                                    event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown && toFirstFavorite()
-                                }
                                 .navigationSound()
                                 .focusable(),
                         )

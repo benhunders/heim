@@ -26,7 +26,7 @@ data class LauncherState(
     /** Every visible app, favorites included, in [sortMode] order. */
     val apps: List<LauncherApp> = emptyList(),
     val sortMode: SortMode = SortMode.Suggested,
-    val wallpaperSource: WallpaperSource = WallpaperSource.Art,
+    val wallpaperSource: WallpaperSource = WallpaperSource.Nature,
     /** Apps the user hid, shown under "Hidden apps", alphabetically. */
     val hiddenApps: List<LauncherApp> = emptyList(),
     val loaded: Boolean = false,
