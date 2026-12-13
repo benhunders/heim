@@ -76,6 +76,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.navadeep.kanso.tv.launcher.LauncherViewModel
+import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.AppActions.startApp
 import com.navadeep.kanso.tv.launcher.data.LauncherApp
@@ -114,6 +115,8 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
     var menuFromGrid by remember { mutableStateOf(false) }
     var showHidden by remember { mutableStateOf(false) }
     var showCustomize by remember { mutableStateOf(false) }
+    var pinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val prefs = remember { LauncherPrefs(context) }
     var wallpaperCaption by remember { mutableStateOf<String?>(null) }
     val wallpaperOpaque = remember { mutableStateOf(false) }
     // "My images" needs photo access; ask when it's picked, and switch once it's granted.
@@ -285,8 +288,14 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                             },
                     ) {
                         ClockHeader(
-                            onOpenCustomize = { showCustomize = true },
-                            onOpenSettings = { AppActions.openSystemSettings(context) },
+                            onOpenCustomize = {
+                                if (prefs.isLocked()) pinAction = { showCustomize = true }
+                                else showCustomize = true
+                            },
+                            onOpenSettings = {
+                                if (prefs.isLocked()) pinAction = { AppActions.openSystemSettings(context) }
+                                else AppActions.openSystemSettings(context)
+                            },
                             modifier = Modifier.padding(top = 32.dp),
                             caption = wallpaperCaption,
                             captionAlpha = { 1f - peekAlpha.value },
@@ -398,6 +407,16 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
         LaunchOverlay(opening)
     }
 
+    pinAction?.let { action ->
+        CaregiverPinDialog(
+            expectedPin = prefs.caregiverPin(),
+            onDismiss = { pinAction = null },
+            onSuccess = {
+                pinAction = null
+                action()
+            },
+        )
+    }
     if (showCustomize) {
         CustomizePanel(
             wallpaper = state.wallpaperSource,
