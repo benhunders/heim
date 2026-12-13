@@ -296,6 +296,7 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                             },
                     ) {
                         ClockHeader(
+                            locked = prefs.isLocked(),
                             onOpenCustomize = {
                                 if (prefs.isLocked()) pinAction = { showCustomize = true }
                                 else showCustomize = true
