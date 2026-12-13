@@ -119,6 +119,12 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
     var pinAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     val prefs = remember { LauncherPrefs(context) }
     val contact = remember { CaregiverContact(context) }
+    LaunchedEffect(Unit) {
+        if (!prefs.hintShown()) {
+            android.widget.Toast.makeText(context, "Press Down for apps. Call button appears when a caregiver number is set.", android.widget.Toast.LENGTH_LONG).show()
+            prefs.setHintShown()
+        }
+    }
     var wallpaperCaption by remember { mutableStateOf<String?>(null) }
     val wallpaperOpaque = remember { mutableStateOf(false) }
     // "My images" needs photo access; ask when it's picked, and switch once it's granted.
@@ -294,7 +300,7 @@ fun HomeScreen(viewModel: LauncherViewModel = viewModel()) {
                                 if (prefs.isLocked()) pinAction = { showCustomize = true }
                                 else showCustomize = true
                             },
-                            onDialCaregiver = { contact.dial(context) },
+                            onDialCaregiver = if (contact.phone().isNotBlank()) {{ contact.dial(context) }} else null,
                             onOpenSettings = {
                                 if (prefs.isLocked()) pinAction = { AppActions.openSystemSettings(context) }
                                 else AppActions.openSystemSettings(context)
