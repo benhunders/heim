@@ -14,6 +14,8 @@ import com.navadeep.kanso.tv.core.KansoApp
 import com.navadeep.kanso.tv.launcher.LauncherViewModel
 import com.navadeep.kanso.tv.launcher.ui.UiSounds
 
+import com.navadeep.kanso.tv.remote.RemoteAgentStub
+
 class MainActivity : ComponentActivity() {
 
     private val launcherViewModel: LauncherViewModel by viewModels()
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         setContent { KansoApp() }
+        RemoteAgentStub.heartbeat(this)
         // The backdrop covers the whole window; drawing the window background under it is wasted GPU time.
         window.setBackgroundDrawable(null)
     }
