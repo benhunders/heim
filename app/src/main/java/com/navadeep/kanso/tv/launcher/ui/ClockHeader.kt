@@ -1,6 +1,5 @@
 package com.navadeep.kanso.tv.launcher.ui
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,7 +33,7 @@ import kotlinx.coroutines.delay
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-private data class ClockText(val time: String, val meridiem: String?, val date: String)
+internal data class ClockText(val time: String, val meridiem: String?, val date: String)
 
 /** The time, large and quiet, with the date as one line under it; customize and settings on the right. */
 @Composable
@@ -49,10 +47,9 @@ fun ClockHeader(
     caption: String? = null,
     captionAlpha: () -> Float = { 0f },
 ) {
-    val context = LocalContext.current
-    val clock by produceState(clockText(DateFormat.is24HourFormat(context))) {
+    val clock by produceState(clockText()) {
         while (true) {
-            value = clockText(DateFormat.is24HourFormat(context))
+            value = clockText()
             delay(1_000L - System.currentTimeMillis() % 1_000L)
         }
     }
@@ -139,11 +136,9 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
     }
 }
 
-private fun clockText(is24Hour: Boolean): ClockText {
-    val now = LocalDateTime.now()
-    return ClockText(
-        time = now.format(DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm")),
-        meridiem = if (is24Hour) null else now.format(DateTimeFormatter.ofPattern("a")).uppercase(),
+/** Always 24-hour (18:32), whatever the TV's clock setting says. */
+internal fun clockText(now: LocalDateTime = LocalDateTime.now()): ClockText = ClockText(
+        time = now.format(DateTimeFormatter.ofPattern("HH:mm")),
+        meridiem = null,
         date = now.format(DateTimeFormatter.ofPattern("EEEE, d MMMM")),
     )
-}

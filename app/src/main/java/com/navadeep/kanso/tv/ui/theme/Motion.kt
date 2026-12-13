@@ -84,7 +84,7 @@ object Motion {
     const val WallpaperCrossfadeMillis = 1_500
 
     /** How long each wallpaper stays up. */
-    const val WallpaperRotateMillis = 180_000L
+    const val WallpaperRotateMillis = 300_000L
 
     /** One sweep of the wallpaper's slow pan and zoom. */
     const val WallpaperDriftMillis = 45_000
