@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.Text
-import androidx.tv.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -133,10 +132,10 @@ fun CustomizePanel(
                     }
                     Page.Phone -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Caregiver phone (for quick dial)")
-                        TextField(
+                        LabeledTextField(
                             value = phoneInput,
                             onValueChange = { phoneInput = it; phoneSaved = false },
-                            label = { Text("Phone") },
+                            label = "Phone",
                         )
                         Button(onClick = {
                             contact.setPhone(phoneInput)
@@ -146,10 +145,10 @@ fun CustomizePanel(
                     }
                     Page.Pin -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Set or clear caregiver PIN (empty = unlocked)")
-                        TextField(
+                        LabeledTextField(
                             value = pinInput,
                             onValueChange = { pinInput = it.filter { c -> c.isDigit() }.take(6); pinSaved = false },
-                            label = { Text("PIN") },
+                            label = "PIN",
                         )
                         Button(onClick = {
                             prefs.setCaregiverPin(pinInput)
