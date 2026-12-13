@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.Text
+import androidx.tv.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.navadeep.kanso.tv.core.HomeSwitcher
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.SortMode
+import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.WallpaperSource
 import com.navadeep.kanso.tv.launcher.weather.Condition
 import com.navadeep.kanso.tv.launcher.weather.PreviewTime
@@ -35,6 +41,7 @@ private enum class Page(val title: String) {
     Weather("Weather"),
     Time("Time of Day"),
     Sort("Sort Apps"),
+    Pin("Caregiver PIN"),
 }
 
 /**
@@ -56,6 +63,10 @@ fun CustomizePanel(
     var page by remember { mutableStateOf(Page.Main) }
     // The row to land on when coming back to the main page.
     var cameFrom by remember { mutableStateOf(Page.Wallpaper) }
+    val context = LocalContext.current
+    val prefs = remember { LauncherPrefs(context) }
+    var pinInput by remember { mutableStateOf(prefs.caregiverPin()) }
+    var pinSaved by remember { mutableStateOf(false) }
 
     SidePanel(
         onDismiss = onDismiss,
@@ -94,6 +105,19 @@ fun CustomizePanel(
                     }
                     Page.Time -> Options(PreviewTime.entries, WeatherPreview.time, { it.label }) { WeatherPreview.time = it }
                     Page.Sort -> Options(SortMode.entries, sort, { it.title }, onSort)
+                    Page.Pin -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text("Set or clear caregiver PIN (empty = unlocked)")
+                        TextField(
+                            value = pinInput,
+                            onValueChange = { pinInput = it.filter { c -> c.isDigit() }.take(6); pinSaved = false },
+                            label = { Text("PIN") },
+                        )
+                        Button(onClick = {
+                            prefs.setCaregiverPin(pinInput)
+                            pinSaved = true
+                        }) { Text("Save") }
+                        if (pinSaved) Text("Saved")
+                    }
                 }
             }
         }
@@ -124,6 +148,7 @@ private fun MainPage(wallpaper: WallpaperSource, sort: SortMode, focusOn: Page, 
     }
     PanelGap()
     PanelItem("Sort Apps", { open(Page.Sort) }, Modifier.focusFor(Page.Sort), value = sort.title, opens = true)
+    PanelItem("Caregiver PIN", { open(Page.Pin) }, Modifier.focusFor(Page.Pin), value = "Set / clear", opens = true)
 
     // The TV's own picker (speakers, HDMI, Bluetooth), over the home screen once the panel has gone.
     PanelItem("Audio Output", { panel.close { AppActions.openAudioOutput(context) } }, opens = true)
