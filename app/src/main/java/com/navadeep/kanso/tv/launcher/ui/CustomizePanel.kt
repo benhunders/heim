@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.navadeep.kanso.tv.core.HomeSwitcher
 import com.navadeep.kanso.tv.launcher.data.AppActions
 import com.navadeep.kanso.tv.launcher.data.SortMode
+import com.navadeep.kanso.tv.launcher.data.CaregiverContact
 import com.navadeep.kanso.tv.launcher.data.LauncherPrefs
 import com.navadeep.kanso.tv.launcher.data.WallpaperSource
 import com.navadeep.kanso.tv.launcher.weather.Condition
@@ -42,6 +43,7 @@ private enum class Page(val title: String) {
     Time("Time of Day"),
     Sort("Sort Apps"),
     Pin("Caregiver PIN"),
+    Phone("Caregiver Phone"),
 }
 
 /**
@@ -67,6 +69,9 @@ fun CustomizePanel(
     val prefs = remember { LauncherPrefs(context) }
     var pinInput by remember { mutableStateOf(prefs.caregiverPin()) }
     var pinSaved by remember { mutableStateOf(false) }
+    val contact = remember { CaregiverContact(context) }
+    var phoneInput by remember { mutableStateOf(contact.phone()) }
+    var phoneSaved by remember { mutableStateOf(false) }
 
     SidePanel(
         onDismiss = onDismiss,
@@ -105,6 +110,19 @@ fun CustomizePanel(
                     }
                     Page.Time -> Options(PreviewTime.entries, WeatherPreview.time, { it.label }) { WeatherPreview.time = it }
                     Page.Sort -> Options(SortMode.entries, sort, { it.title }, onSort)
+                    Page.Phone -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text("Caregiver phone (for quick dial)")
+                        TextField(
+                            value = phoneInput,
+                            onValueChange = { phoneInput = it; phoneSaved = false },
+                            label = { Text("Phone") },
+                        )
+                        Button(onClick = {
+                            contact.setPhone(phoneInput)
+                            phoneSaved = true
+                        }) { Text("Save") }
+                        if (phoneSaved) Text("Saved")
+                    }
                     Page.Pin -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Set or clear caregiver PIN (empty = unlocked)")
                         TextField(
@@ -149,6 +167,7 @@ private fun MainPage(wallpaper: WallpaperSource, sort: SortMode, focusOn: Page, 
     PanelGap()
     PanelItem("Sort Apps", { open(Page.Sort) }, Modifier.focusFor(Page.Sort), value = sort.title, opens = true)
     PanelItem("Caregiver PIN", { open(Page.Pin) }, Modifier.focusFor(Page.Pin), value = "Set / clear", opens = true)
+    PanelItem("Caregiver Phone", { open(Page.Phone) }, Modifier.focusFor(Page.Phone), value = "Set number", opens = true)
 
     // The TV's own picker (speakers, HDMI, Bluetooth), over the home screen once the panel has gone.
     PanelItem("Audio Output", { panel.close { AppActions.openAudioOutput(context) } }, opens = true)

@@ -2,14 +2,16 @@
 
 Calm, large-tile home screen for Google TV / Android TV, adapted for older users and remote support.
 
-Forked from [navadeepnaidu7/kanso-tv](https://github.com/navadeepnaidu7/kanso-tv) (itself based on teja2495/my-toolkit-tv).
+Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 
-## Senior / caregiver changes
+## Senior / caregiver features
 
-- Higher-contrast colors and larger type
-- Fewer columns → larger tiles
-- Caregiver PIN (stored in prefs; empty = unlocked) ready for gating Customize / Settings
-- HomeHealthReceiver re-asserts the accessibility home takeover after boot or package replace (when WRITE_SECURE_SETTINGS is granted)
+- High-contrast theme and larger type
+- Larger tiles (4 columns)
+- Caregiver PIN (set in Customize; empty = unlocked) gates Customize and Settings
+- Caregiver phone number (set in Customize) for quick dial
+- HomeHealthReceiver re-asserts accessibility home takeover after boot / update
+- RemoteAgentStub logs home status (ready for later remote agent)
 
 ## Install on Google TV Streamer 4K
 
@@ -19,20 +21,18 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell pm grant com.navadeep.kanso.tv android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Then open the app → Customize → Home Screen to take over Home, or grant the accessibility service.
+Open the app → Customize → Home Screen to take over Home, or enable the accessibility service.
 
-Package remains `com.navadeep.kanso.tv` for now.
+Package: `com.navadeep.kanso.tv`
 
 ## Build
-
-Open in Android Studio or:
 
 ```bash
 ./gradlew assembleRelease
 ```
 
-Release is signed with the debug key for easy sideload. minSdk 28.
+Release is signed with the debug key. minSdk 28.
 
 ## License
 
-MIT (see LICENSE).
+MIT

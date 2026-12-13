@@ -2,16 +2,20 @@ package com.navadeep.kanso.tv.remote
 
 import android.content.Context
 import android.util.Log
+import com.navadeep.kanso.tv.core.HomeSwitcher
 
 /**
- * Placeholder for later remote support (HTTPS heartbeat, MQTT, or Tailscale status).
- * Currently just logs. Safe to call from MainActivity onCreate / onResume.
+ * Minimal status reporter for later remote support.
+ * Logs home-takeover state and app version. Safe to call often.
  */
 object RemoteAgentStub {
     private const val TAG = "RemoteAgent"
 
     fun heartbeat(context: Context) {
-        // Future: POST device id + version + home-status to caregiver endpoint.
-        Log.i(TAG, "heartbeat (stub) package=${context.packageName}")
+        val home = HomeSwitcher.isKansoHome(context)
+        val version = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "?"
+        Log.i(TAG, "status home=$home version=$version")
     }
 }
