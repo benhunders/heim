@@ -28,8 +28,8 @@ android {
         applicationId = "com.navadeep.kanso.tv"
         minSdk = 28
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
         buildConfigField("double", "WEATHER_LATITUDE", weatherLatitude?.toString() ?: "Double.NaN")
         buildConfigField("double", "WEATHER_LONGITUDE", weatherLongitude?.toString() ?: "Double.NaN")
         buildConfigField("String", "WEATHER_NAME", weatherString("weather.name"))

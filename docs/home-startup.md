@@ -1,12 +1,12 @@
 # Home startup on the Bravia
 
-On the tested Bravia VU31 (Android 14), Google TV's Home activity has intent priority 2 and Kanso has priority 0. The package resolver can still return Google TV even when the HOME role and preferred-activity record name Kanso. Verify both; a successful `set-home-activity` command alone does not prove the next Home intent will resolve to Kanso.
+On the tested Bravia VU31 (Android 14), Google TV's Home activity has intent priority 2 and Heim has priority 0. The package resolver can still return Google TV even when the HOME role and preferred-activity record name Heim. Verify both; a successful `set-home-activity` command alone does not prove the next Home intent will resolve to Heim.
 
-The **Customize → Home Screen** setting currently controls Kanso's accessibility override. It does not set Android's HOME role. The service handles Home presses and redirects stock Home activity events. At boot, stock Home can become visible before accessibility finishes binding, so its initial window event can be missed.
+The **Customize → Home Screen** setting currently controls Heim's accessibility override. It does not set Android's HOME role. The service handles Home presses and redirects stock Home activity events. At boot, stock Home can become visible before accessibility finishes binding, so its initial window event can be missed.
 
 `KansoAccessibilityService.onServiceConnected` now checks the existing foreground window immediately and once after one second. It redirects only a known stock launcher package, leaving other foreground apps alone. Deferred callbacks are removed when the service is destroyed.
 
-The fix was verified on the Bravia by disabling only Kanso's service, making Google TV the temporary default, opening Google TV, and rebinding Kanso's service without a Home press. Kanso reclaimed the existing window. All original accessibility services and the Kanso HOME preference were restored. This checks the missed-event scenario without claiming a full cold-boot test.
+The fix was verified on the Bravia by disabling only Heim's service, making Google TV the temporary default, opening Google TV, and rebinding Heim's service without a Home press. Heim reclaimed the existing window. All original accessibility services and the Heim HOME preference were restored. This checks the missed-event scenario without claiming a full cold-boot test.
 
 ```powershell
 adb -s <tv> shell cmd role get-role-holders --user 0 android.app.role.HOME

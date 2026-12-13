@@ -190,7 +190,7 @@ class WallpaperRepository(private val context: Context) {
     /** Downloads [url], shrinks it to about screen size and saves it, so the full original is fetched only once. */
     private fun download(url: String, file: File, width: Int, height: Int) {
         val connection = URL(url).openConnection() as HttpURLConnection
-        connection.setRequestProperty("User-Agent", "Kanso-TV")
+        connection.setRequestProperty("User-Agent", "Heim")
         connection.connectTimeout = 15_000
         connection.readTimeout = 60_000
         val temp = File(file.parentFile, "${file.name}.part")

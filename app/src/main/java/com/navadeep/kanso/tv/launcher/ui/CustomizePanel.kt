@@ -118,7 +118,7 @@ fun CustomizePanel(
                             context.getSharedPreferences("launcher", android.content.Context.MODE_PRIVATE)
                                 .getString("last_status", "none") ?: "none"
                         }
-                        Text(if (homeNow) "This box opens Kanso on Home" else "Home is still the stock launcher")
+                        Text(if (homeNow) "This box opens Heim on Home" else "Home is still the stock launcher")
                         Text("Last check: $last")
                     }
                     Page.About -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -127,7 +127,7 @@ fun CustomizePanel(
                                 context.packageManager.getPackageInfo(context.packageName, 0).versionName
                             }.getOrNull() ?: "?"
                         }
-                        Text("Kanso TV")
+                        Text("Heim")
                         Text("Version $version")
                         Text("Senior home for Google TV. Caregiver PIN, call, and home takeover.")
                     }
@@ -199,7 +199,7 @@ private fun MainPage(wallpaper: WallpaperSource, sort: SortMode, focusOn: Page, 
     var kansoHome by remember { mutableStateOf(HomeSwitcher.isKansoHome(context)) }
     PanelGap()
     PanelLabel("Home Screen")
-    PanelItem("Kanso", { if (HomeSwitcher.useKanso(context)) kansoHome = true }, selected = kansoHome)
+    PanelItem("Heim", { if (HomeSwitcher.useKanso(context)) kansoHome = true }, selected = kansoHome)
     PanelItem(
         HomeSwitcher.stockName(context),
         { panel.close { HomeSwitcher.useStock(context) } },

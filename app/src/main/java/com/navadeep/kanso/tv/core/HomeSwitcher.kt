@@ -47,7 +47,7 @@ object HomeSwitcher {
 
     /** Makes Home open Kanso. False if it had to send the person to settings instead. */
     fun useKanso(context: Context): Boolean {
-        if (!canSwitch(context)) return sendToSettings(context, "Turn on Kanso here, so Home opens it")
+        if (!canSwitch(context)) return sendToSettings(context, "Turn on Heim here, so Home opens it")
         val services = enabledServices(context)
         if (services.none { ComponentName.unflattenFromString(it) == service(context) }) {
             write(context, services + service(context).flattenToString())
@@ -58,7 +58,7 @@ object HomeSwitcher {
 
     /** Hands Home back to the TV's own home screen, and goes there. */
     fun useStock(context: Context): Boolean {
-        if (!canSwitch(context)) return sendToSettings(context, "Turn off Kanso here, so Home opens ${stockName(context)}")
+        if (!canSwitch(context)) return sendToSettings(context, "Turn off Heim here, so Home opens ${stockName(context)}")
         write(context, enabledServices(context).filter { ComponentName.unflattenFromString(it) != service(context) })
         val stock = stockPackage(context) ?: return true
         runCatching {

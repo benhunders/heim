@@ -1,10 +1,10 @@
-# Home (Kanso fork) for Google TV
+# Heim
 
-Calm, large-tile home screen for Google TV / Android TV, adapted for older users.
+Calm, large-tile home screen for Google TV / Android TV, for older users and the person who looks after them.
 
-Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
+Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv). The Android package is still `com.navadeep.kanso.tv`, so an update installs over the app already on the box.
 
-Package: `com.navadeep.kanso.tv`. Current version: 1.4.
+Current version: 1.5.
 
 ## Shipped
 
@@ -14,7 +14,7 @@ Package: `com.navadeep.kanso.tv`. Current version: 1.4.
 - "Caregiver lock on" under the clock while a PIN is set
 - Caregiver phone, set in Customize. Call button appears on the clock only when a number is saved
 - First-run hint
-- Home button takeover, plus a boot/update check that puts Kanso back if it was already chosen
+- Home button takeover, plus a boot/update check that puts Heim back if it was already chosen
 - A few stock system packages hidden on first launch
 - Customize pages for last status and About
 - Status log on each open (`RemoteAgent` in logcat, also stored for the status page)
@@ -31,7 +31,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell pm grant com.navadeep.kanso.tv android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Open the app, then Customize, then Home Screen, and choose Kanso. Or turn on the Kanso accessibility service.
+Open the app, then Customize, then Home Screen, and choose Heim. Or turn on the Heim accessibility service.
 
 ## Build
 

@@ -56,7 +56,7 @@ object AppActions {
         } else {
             Toast.makeText(
                 context,
-                "Turn on \"Kanso\" in Settings › Accessibility for one-click force stop",
+                "Turn on \"Heim\" in Settings › Accessibility for one-click force stop",
                 Toast.LENGTH_LONG,
             ).show()
             openAppInfo(context, packageName)
