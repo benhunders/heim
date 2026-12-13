@@ -17,5 +17,9 @@ object RemoteAgentStub {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "?"
         Log.i(TAG, "status home=$home version=$version package=${context.packageName}")
+        context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
+            .edit()
+            .putString("last_status", "home=$home v=$version")
+            .apply()
     }
 }

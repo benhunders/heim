@@ -104,7 +104,7 @@ fun ClockHeader(
 private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> Unit) {
     if (onDialCaregiver != null) {
                 IconButton(onClick = onDialCaregiver) {
-                    Icon(Icons.Outlined.Call, contentDescription = "Call caregiver")
+                    Icon(Icons.Outlined.Call, contentDescription = "Call caregiver", modifier = Modifier.size(28.dp))
                     Text("Call", style = MaterialTheme.typography.labelMedium, color = KansoColors.OnSurface)
                 }
             }
@@ -112,7 +112,7 @@ private fun HeaderButton(icon: ImageVector, description: String, onClick: () -> 
         onClick = withClickSound(onClick),
         modifier = Modifier
             .navigationSound()
-            .size(44.dp),
+            .size(56.dp),
         colors = IconButtonDefaults.colors(
             containerColor = Color.Black.copy(alpha = 0.18f),
             contentColor = KansoColors.OnSurface.copy(alpha = 0.8f),

@@ -4,7 +4,7 @@ Calm, large-tile home screen for Google TV / Android TV, adapted for older users
 
 Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 
-## Current features (v1.1)
+## Current features (v1.2)
 
 - High-contrast theme and larger type
 - Larger tiles (4 columns)
@@ -14,7 +14,8 @@ Forked from navadeepnaidu7/kanso-tv (based on teja2495/my-toolkit-tv).
 - First-run hint pointing at the Call button
 - HomeHealthReceiver re-asserts accessibility home takeover after boot / update
 - On first launch, a few stock system apps are hidden by default
-- RemoteAgentStub logs home-takeover state, version, and package (ready for later remote agent)
+- RemoteAgentStub logs home-takeover state, version, and package, and stores last status (ready for later remote agent)
+- Larger Call button with label
 
 ## Install on Google TV Streamer 4K
 
