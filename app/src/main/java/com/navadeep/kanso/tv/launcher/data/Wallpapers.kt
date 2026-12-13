@@ -22,6 +22,7 @@ import kotlin.math.max
 
 /** Where the home view's wallpaper comes from. */
 enum class WallpaperSource(val title: String, val description: String) {
+    Nature("Norway and Thailand", "Norwegian fjords and mountains, Thai beaches and jungle"),
     Weather("Weather", "The sky outside right now, with live clouds, rain and snow"),
     Art("Japanese art", "Hokusai and Hiroshige woodblock prints"),
     Earth("Earth", "Photos of Earth from the International Space Station"),
@@ -30,14 +31,52 @@ enum class WallpaperSource(val title: String, val description: String) {
     Off("Off", "The focused app's artwork, blurred"),
 }
 
-/** One wallpaper: a curated image downloaded on first use, or a photo already on the TV. */
-data class Wallpaper(val key: String, val title: String, val credit: String, val url: String? = null, val uri: Uri? = null)
+/**
+ * One wallpaper: a curated image downloaded on first use, a photo bundled in the app's [asset]s,
+ * or a photo already on the TV.
+ */
+data class Wallpaper(
+    val key: String,
+    val title: String,
+    val credit: String,
+    val url: String? = null,
+    val uri: Uri? = null,
+    val asset: String? = null,
+)
 
 /**
- * Curated, public-domain sets: woodblock prints from The Met's Open Access collection (CC0), and
- * Earth photography from NASA's image library.
+ * Curated sets: woodblock prints from The Met's Open Access collection (CC0), Earth photography
+ * from NASA's image library, and nature photos from Wikimedia Commons bundled in the app (CC BY
+ * and CC BY-SA; see ATTRIBUTION.md).
  */
 object WallpaperCatalog {
+
+    private fun nature(key: String, title: String, author: String, license: String) = Wallpaper(
+        key = "nature-$key",
+        title = title,
+        credit = "$author · Wikimedia Commons ($license)",
+        asset = "wallpapers/nature-$key.jpg",
+    )
+
+    /** Norwegian and Thai nature, bundled in the app so it shows without a network. */
+    val Nature = listOf(
+        nature("no-geirangerfjord", "Geirangerfjord", "Ximonic (Simo Räsänen)", "CC BY-SA 3.0"),
+        nature("th-koh-mak-lagoon", "A lone tree in the lagoon, Ko Mak", "Vyacheslav Argenberg", "CC BY 4.0"),
+        nature("no-lyngen-aurora", "Northern lights over the Lyngen Alps", "Ximonic (Simo Räsänen)", "CC BY-SA 3.0"),
+        nature("th-ang-thong", "Mu Ko Ang Thong", "Vyacheslav Argenberg", "CC BY 4.0"),
+        nature("no-tennfjorden", "Autumn at Tennfjorden, Hinnøya", "Ximonic (Simo Räsänen)", "CC BY-SA 3.0"),
+        nature("th-koh-mak", "Sunset on Ko Mak", "Vyacheslav Argenberg", "CC BY 4.0"),
+        nature("no-raftsundet", "Frosty morning at Raftsundet", "Ximonic (Simo Räsänen)", "CC BY-SA 3.0"),
+        nature("th-cheow-lan", "Karst peaks of Cheow Lan Lake", "Vyacheslav Argenberg", "CC BY 4.0"),
+        nature("no-flakstadpollen", "Evening at Flakstadpollen, Lofoten", "Ximonic (Simo Räsänen)", "CC BY-SA 4.0"),
+        nature("th-khao-sok", "Rainforest at Cheow Lan Lake, Khao Sok", "Vyacheslav Argenberg", "CC BY 4.0"),
+        nature("no-fjaerlandsfjorden", "Fjærlandsfjorden", "Aqwis", "CC BY-SA 3.0"),
+        nature("th-mae-ya", "Mae Ya Waterfall, Doi Inthanon", "Lester Mathias Andersson", "CC BY-SA 3.0"),
+        nature("no-segla", "Segla, Senja", "Ximonic (Simo Räsänen)", "CC BY-SA 4.0"),
+        nature("th-thung-salaeng-luang", "Morning fog at Thung Salaeng Luang", "BerryJ", "CC BY-SA 4.0"),
+        nature("no-romsdalen", "Trolltindene, Romsdalen", "Ximonic (Simo Räsänen)", "CC BY-SA 3.0"),
+        nature("th-tham-sakoen", "Morning at Tham Sakoen", "BerryJ", "CC BY-SA 4.0"),
+    )
 
     private fun art(id: Int, title: String, artist: String, path: String) = Wallpaper(
         key = "met-$id",
@@ -107,7 +146,10 @@ object WallpaperCatalog {
     )
 }
 
-/** Lists and loads wallpapers: downloads curated images once into app storage, reads the user's own from MediaStore. */
+/**
+ * Lists and loads wallpapers: reads bundled ones from the app's assets, downloads the other curated
+ * images once into app storage, and reads the user's own from MediaStore.
+ */
 class WallpaperRepository(private val context: Context) {
 
     private companion object {
@@ -118,6 +160,7 @@ class WallpaperRepository(private val context: Context) {
 
     /** The wallpapers for [source], shuffled. Empty when there are none (or no photo permission). */
     fun list(source: WallpaperSource): List<Wallpaper> = when (source) {
+        WallpaperSource.Nature -> WallpaperCatalog.Nature.shuffled()
         WallpaperSource.Art -> WallpaperCatalog.Art.shuffled()
         WallpaperSource.Earth -> WallpaperCatalog.Earth.shuffled()
         WallpaperSource.Mixed -> (WallpaperCatalog.Art + WallpaperCatalog.Earth).shuffled()
@@ -181,6 +224,9 @@ class WallpaperRepository(private val context: Context) {
     private fun decode(wallpaper: Wallpaper, width: Int, height: Int): Bitmap? {
         wallpaper.uri?.let { uri ->
             return decodeSampled(width, height) { context.contentResolver.openInputStream(uri) }
+        }
+        wallpaper.asset?.let { path ->
+            return decodeSampled(width, height) { context.assets.open(path) }
         }
         val file = File(cacheDir, "${wallpaper.key}.jpg")
         if (!file.exists()) download(wallpaper.url ?: return null, file, width, height)

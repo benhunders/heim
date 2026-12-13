@@ -38,7 +38,7 @@ class LauncherPrefs(context: Context) {
     }
 
     fun wallpaperSource(): WallpaperSource =
-        WallpaperSource.entries.find { it.name == prefs.getString(KEY_WALLPAPER, null) } ?: WallpaperSource.Art
+        WallpaperSource.entries.find { it.name == prefs.getString(KEY_WALLPAPER, null) } ?: WallpaperSource.Nature
 
     fun setWallpaperSource(source: WallpaperSource) {
         prefs.edit { putString(KEY_WALLPAPER, source.name) }
