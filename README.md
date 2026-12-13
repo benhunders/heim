@@ -36,3 +36,6 @@ Release is signed with the debug key. minSdk 28.
 ## License
 
 MIT
+
+## Notes
+- On first launch, a few stock system apps are hidden by default for a cleaner view.

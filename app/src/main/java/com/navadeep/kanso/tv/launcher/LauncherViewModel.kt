@@ -67,6 +67,16 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun build(all: List<LauncherApp>): LauncherState {
+        // First-run: hide a few noisy system packages for a cleaner senior view.
+        if (prefs.hiddenPackages().isEmpty() && prefs.favorites() == null) {
+            val defaults = setOf(
+                "com.google.android.tvlauncher",
+                "com.google.android.apps.tv.launcherx",
+                "com.android.tv.settings",
+                "com.google.android.katniss",
+            )
+            defaults.forEach { prefs.setHidden(it, true) }
+        }
         val hidden = prefs.hiddenPackages()
         val byPackage = all.associateBy { it.packageName }
         val (hiddenApps, visible) = all.partition { it.packageName in hidden }
