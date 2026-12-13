@@ -113,17 +113,23 @@ fun CustomizePanel(
                     Page.Time -> Options(PreviewTime.entries, WeatherPreview.time, { it.label }) { WeatherPreview.time = it }
                     Page.Sort -> Options(SortMode.entries, sort, { it.title }, onSort)
                     Page.Status -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        val homeNow = HomeSwitcher.isKansoHome(context)
                         val last = remember {
                             context.getSharedPreferences("launcher", android.content.Context.MODE_PRIVATE)
                                 .getString("last_status", "none") ?: "none"
                         }
-                        Text("Last remote status")
-                        Text(last)
+                        Text(if (homeNow) "This box opens Kanso on Home" else "Home is still the stock launcher")
+                        Text("Last check: $last")
                     }
                     Page.About -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                        val version = remember {
+                            runCatching {
+                                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+                            }.getOrNull() ?: "?"
+                        }
                         Text("Kanso TV")
-                        Text("Version 1.3")
-                        Text("Senior / caregiver home")
+                        Text("Version $version")
+                        Text("Senior home for Google TV. Caregiver PIN, call, and home takeover.")
                     }
                     Page.Phone -> Column(Modifier.fillMaxWidth().padding(16.dp)) {
                         Text("Caregiver phone (for quick dial)")
@@ -181,8 +187,10 @@ private fun MainPage(wallpaper: WallpaperSource, sort: SortMode, focusOn: Page, 
     }
     PanelGap()
     PanelItem("Sort Apps", { open(Page.Sort) }, Modifier.focusFor(Page.Sort), value = sort.title, opens = true)
-    PanelItem("Caregiver PIN", { open(Page.Pin) }, Modifier.focusFor(Page.Pin), value = "Set / clear", opens = true)
-    PanelItem("Caregiver Phone", { open(Page.Phone) }, Modifier.focusFor(Page.Phone), value = "Set number", opens = true)
+    PanelItem("Caregiver PIN", { open(Page.Pin) }, Modifier.focusFor(Page.Pin), value = if (LauncherPrefs(context).isLocked()) "On" else "Off", opens = true)
+    PanelItem("Caregiver Phone", { open(Page.Phone) }, Modifier.focusFor(Page.Phone), value = CaregiverContact(context).phone().ifBlank { "Not set" }, opens = true)
+    PanelItem("Last status", { open(Page.Status) }, Modifier.focusFor(Page.Status), value = "View", opens = true)
+    PanelItem("About", { open(Page.About) }, Modifier.focusFor(Page.About), value = "Version", opens = true)
 
     // The TV's own picker (speakers, HDMI, Bluetooth), over the home screen once the panel has gone.
     PanelItem("Audio Output", { panel.close { AppActions.openAudioOutput(context) } }, opens = true)
