@@ -58,7 +58,9 @@ fun ClockHeader(
     }
 
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Column {
+        // Weighted, so a long caption wraps instead of taking the buttons' width: unweighted, the
+        // column was measured first at its full width and squeezed Customize and pushed Settings off.
+        Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     clock.time,
@@ -101,7 +103,6 @@ fun ClockHeader(
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
         if (onDialCaregiver != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 HeaderButton(Icons.Outlined.Call, "Call caregiver", onDialCaregiver)
