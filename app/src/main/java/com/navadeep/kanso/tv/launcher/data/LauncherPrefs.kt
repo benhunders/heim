@@ -25,6 +25,18 @@ class LauncherPrefs(context: Context) {
 
     fun hiddenPackages(): Set<String> = prefs.getStringSet(KEY_HIDDEN, null).orEmpty()
 
+    fun applyHiddenDefaults() {
+        val updated = hiddenPackagesToSave(
+            hidden = hiddenPackages(),
+            hasFavorites = prefs.contains(KEY_FAVORITES),
+            tailscaleMigrated = prefs.getBoolean(KEY_TAILSCALE_MIGRATED, false),
+        ) ?: return
+        prefs.edit {
+            putStringSet(KEY_HIDDEN, updated)
+            putBoolean(KEY_TAILSCALE_MIGRATED, true)
+        }
+    }
+
     fun setHidden(packageName: String, hidden: Boolean) {
         val updated = hiddenPackages().toMutableSet().apply { if (hidden) add(packageName) else remove(packageName) }
         prefs.edit { putStringSet(KEY_HIDDEN, updated) }
@@ -66,6 +78,7 @@ class LauncherPrefs(context: Context) {
         const val KEY_SORT = "sort"
         const val KEY_FAVORITES = "favorites"
         const val KEY_HIDDEN = "hidden"
+        const val KEY_TAILSCALE_MIGRATED = "tailscale_migrated"
         const val KEY_PIN = "caregiver_pin"
         const val KEY_HINT = "hint_shown"
         const val KEY_DOCK_DEFAULTS_VERSION = "dock_defaults_version"
