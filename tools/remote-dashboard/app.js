@@ -109,6 +109,7 @@ async function screenLoop() {
 }
 
 async function stateLoop() {
+  const start = performance.now();
   if (!document.hidden) {
     try {
       const state = await api("state");
@@ -118,7 +119,7 @@ async function stateLoop() {
       $("#foreground").textContent = $("#playing").textContent = "Unavailable";
     }
   }
-  setTimeout(stateLoop, 4000);
+  setTimeout(stateLoop, Math.max(100, 2000 - (performance.now() - start)));
 }
 
 let clearMessage;
@@ -154,7 +155,7 @@ async function loadApps() {
     $("#apps").replaceChildren();
     for (const [pkg, label] of apps) {
       const button = document.createElement("button");
-      const [color, mark] = badges[label] || ["#66739e", label[0].toUpperCase()];
+      const [color, mark] = Object.hasOwn(badges, label) ? badges[label] : ["#66739e", label[0].toUpperCase()];
       button.innerHTML = '<span class="app-icon"></span><span></span>' + icon("launch");
       const badge = button.firstChild;
       badge.style.background = color;

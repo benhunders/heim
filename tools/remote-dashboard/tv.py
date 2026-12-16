@@ -25,6 +25,7 @@ LEANBACK = "android.intent.category.LEANBACK_LAUNCHER"
 PACKAGE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+")
 LABELS = {
     "com.navadeep.kanso.tv": "Heim",
+    "com.android.gallery3d": "Gallery",
     "com.android.tv.settings": "TV Settings",
     "com.android.vending": "Play Store",
     "com.google.android.apps.tv.launcherx": "Google TV",
@@ -54,27 +55,28 @@ def run_adb(command):
         raise TVError("ADB failed. Check the TV connection.") from None
 
 
-def foreground(dump):
+def foreground(dump, labels=LABELS):
     match = re.search(r"topResumedActivity=.*?[ \t]([\w.]+)/", dump)
     if match:
         package = match[1]
-        return LABELS.get(package, package)
+        return labels.get(package, package)
 
 
-def now_playing(dump):
+def now_playing(dump, labels=LABELS):
     for session in re.split(r"(?m)^\s*package=", dump)[1:]:
         if re.search(r"(?m)^\s*active=false", session):
             continue
-        if not re.search(r"state=PlaybackState\s*\{state=(?:PLAYING\(3\)|3\b)", session):
+        if not re.search(r"(?m)^\s*state=PlaybackState\s*\{state=(?:PLAYING\(3\)|3\b)", session):
             continue
-        description = re.search(r"metadata[^\n]*?\s*description=([^\n]+)", session)
+        description = re.search(r"(?m)^\s*metadata[^\n]*?\s*description=([^\n]+)", session)
         if description:
-            title = description[1].strip()
-            title = re.sub(r"(?:, null)+$", "", title)
+            # Android renders MediaDescription as title, subtitle, description.
+            # Split from the right so a title can itself contain a comma.
+            title = description[1].strip().rsplit(", ", 2)[0]
             if title and title != "null":
                 return title
         package = session.partition("\n")[0].strip()
-        return LABELS.get(package, package)
+        return labels.get(package, package)
 
 
 class TV:
@@ -85,6 +87,7 @@ class TV:
         self.status_url = os.getenv("HEIM_STATUS_URL", f"http://{host}:8765/status")
         self.dry_run = dry_run
         self.run = runner
+        self.labels = LABELS
 
     def shell(self, *args):
         return self.run([*self.adb, "shell", *args]).decode(errors="replace").strip()
@@ -106,19 +109,26 @@ class TV:
 
     def state(self):
         return {
-            "foreground": foreground(self.shell("dumpsys", "activity", "activities")),
-            "playing": now_playing(self.shell("dumpsys", "media_session")),
+            "foreground": foreground(self.shell("dumpsys", "activity", "activities"), self.labels),
+            "playing": now_playing(self.shell("dumpsys", "media_session"), self.labels),
             "dryRun": self.dry_run,
         }
 
     def apps(self):
-        output = self.shell("cmd", "package", "query-activities", "--brief",
+        output = self.shell("cmd", "package", "query-activities",
                             "-a", "android.intent.action.MAIN", "-c", LEANBACK)
         apps = {}
-        for line in output.splitlines():
-            package, _, activity = line.strip().partition("/")
-            if activity and PACKAGE.fullmatch(package):
-                apps[package] = LABELS.get(package, package)
+        for activity in re.split(r"(?m)^\s*Activity #\d+:", output)[1:]:
+            match = re.search(r"(?m)^\s*packageName=(\S+)", activity)
+            if not match or not PACKAGE.fullmatch(match[1]):
+                continue
+            package = match[1]
+            # The activity or its ApplicationInfo may supply a literal label.
+            names = re.findall(r"(?m)\bnonLocalizedLabel=(.*?)(?: icon=|$)", activity)
+            name = next((n for n in names if n and n != "null"), package)
+            apps[package] = LABELS.get(package, name)
+        # Publish one snapshot for state polls. Launch still checks a fresh list.
+        self.labels = {**LABELS, **apps}
         return apps
 
     def status(self):

@@ -21,13 +21,28 @@ class FakeADB:
     def __call__(self, argv):
         self.commands.append(argv[3:])
         if argv[3:6] == ["shell", "cmd", "package"]:
-            return b"""2 activities found:
+            return b"""4 activities found:
                 Activity #0:
-                  com.netflix.ninja/.MainActivity
+                  ActivityInfo:
+                    packageName=com.netflix.ninja
+                    labelRes=0x7f0f001e nonLocalizedLabel=null icon=0x0
                 Activity #1:
-                  org.example.app_2/org.example.App
-                bogus;pkg/.Main
+                  ActivityInfo:
+                    packageName=org.example.app_2
+                    labelRes=0x0 nonLocalizedLabel=null icon=0x0
+                Activity #2:
+                  ActivityInfo:
+                    packageName=org.example.player
+                    labelRes=0x0 nonLocalizedLabel=null icon=0x0
+                    ApplicationInfo:
+                      packageName=org.example.player
+                      labelRes=0x0 nonLocalizedLabel=Example Player icon=0x7f0d0000
+                Activity #3:
+                  ActivityInfo:
+                    packageName=bogus;pkg
             """
+        if argv[4:6] == ["dumpsys", "activity"]:
+            return b"topResumedActivity=ActivityRecord{abc u0 org.example.player/.Main t62}"
         return b""
 
 
@@ -49,7 +64,8 @@ class TVTests(unittest.TestCase):
         self.assertEqual(len(self.adb.commands), len(expected))
 
     def test_launch_requires_valid_and_listed_package(self):
-        self.assertEqual(self.tv.apps(), {"com.netflix.ninja": "Netflix", "org.example.app_2": "org.example.app_2"})
+        self.assertEqual(self.tv.apps(), {"com.netflix.ninja": "Netflix", "org.example.app_2": "org.example.app_2",
+                                         "org.example.player": "Example Player"})
         for bad in ["bogus;pkg", "com.netflix.ninja\n", "a..b", "org.unlisted", "-p", 123, None]:
             with self.assertRaises(ValueError):
                 self.tv.control("launch", {"package": bad})
@@ -87,13 +103,52 @@ class TVTests(unittest.TestCase):
         tv.state()
         self.assertEqual(len(self.adb.commands), 3)
 
-    def test_dumpsys(self):
+    def test_foreground_labels(self):
         self.assertEqual(foreground(" topResumedActivity=ActivityRecord{abc u0 com.navadeep.kanso.tv/.Main t62}"), "Heim")
+        self.assertEqual(foreground("topResumedActivity=ActivityRecord{abc u0 com.android.gallery3d/.Gallery t65}"), "Gallery")
         self.assertIsNone(foreground("topResumedActivity=null"))
-        paused = "package=com.one\n state=PlaybackState {state=PAUSED(2)}\n metadata: description=Old"
-        self.assertIsNone(now_playing(paused))
-        playing = "\n package=com.two\n state=PlaybackState {state=PLAYING(3), position=0}\n metadata: size=3, description=Show, null, null"
-        self.assertEqual(now_playing(paused + playing), "Show")
+        self.assertEqual(self.tv.state()["foreground"], "org.example.player")
+        self.tv.apps()
+        self.assertEqual(self.tv.state()["foreground"], "Example Player")
+        self.assertEqual(sum(cmd[1] == "cmd" for cmd in self.adb.commands), 1)
+
+    def test_idle_media_sessions(self):
+        dump = """  Sessions Stack - have 2 sessions:
+    BluetoothMediaBrowserService com.google.android.bluetooth/BluetoothMediaBrowserService (userId=0)
+      package=com.google.android.bluetooth
+      active=false
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=24326, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+      metadata: null
+      queueTitle=Now Playing, size=0
+    Netflix media session com.netflix.ninja/Netflix media session (userId=0)
+      package=com.netflix.ninja
+      active=false
+      state=null
+      metadata: null
+      queueTitle=null, size=0"""
+        self.assertIsNone(now_playing(dump))
+
+    def test_only_active_playing_title(self):
+        dump = """  Sessions Stack - have 2 sessions:
+    Netflix media session com.netflix.ninja/Netflix media session (userId=0)
+      package=com.netflix.ninja
+      active=true
+      state=PlaybackState {state=PAUSED(2), position=1200, speed=0.0}
+      metadata: size=3, description=Old show, null, null
+    YouTube com.google.android.youtube.tv/YouTube (userId=0)
+      ownerPid=3001, ownerUid=10117, userId=0
+      package=com.google.android.youtube.tv
+      mediaButtonReceiver=null
+      active=true
+      flags=3
+      state=PlaybackState {state=PLAYING(3), position=8432, buffered position=13000, speed=1.0, updated=52134, actions=519, custom actions=[], active item id=-1, error=null}
+      audioAttrs=AudioAttributes: usage=USAGE_MEDIA content=CONTENT_TYPE_MOVIE
+      volumeType=LOCAL, controlType=ABSOLUTE, max=0, current=0, volumeControlId=null
+      metadata: size=6, description=Oslo, Norway, Example Channel, null
+      queueTitle=null, size=0"""
+        self.assertEqual(now_playing(dump), "Oslo, Norway")
+        self.assertIsNone(now_playing(dump.replace("PLAYING(3)", "PAUSED(2)")))
+        self.assertIsNone(now_playing(dump.replace("active=true", "active=false")))
 
     @patch.dict(os.environ, {"HEIM_STATUS_TOKEN": "", "HEIM_STATUS_URL": "http://tv:8765/status"})
     @patch("tv.http.client.HTTPConnection")

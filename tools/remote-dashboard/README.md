@@ -4,7 +4,7 @@ Run this dashboard on a **trusted machine on the same tailnet as the TV**. The h
 
 ## Start in dry-run mode
 
-From the repository root in Bash, enter a strong, unique password at the prompt.
+**Live controls are the default when `DRY_RUN` is unset.** Start with `DRY_RUN=1` first so you can check the dashboard without interrupting anyone watching. From the repository root in Bash, enter a strong, unique password at the prompt.
 
 ```bash
 cd tools/remote-dashboard
@@ -41,7 +41,7 @@ Keep this off the public internet. Anyone with access and the password can see t
 
 ## What to expect
 
-The screen refreshes about every 1.6 seconds or as fast as captures finish on slower links. Pause stops new screen requests. Foreground and playback information refresh independently. Some apps omit media titles. **DRM-protected video**, including Netflix, can appear black in ADB captures while playing normally on the TV. The dark-screen hint is a heuristic.
+The screen refreshes about every 1.6 seconds. Foreground and playback information refresh independently about every 2 seconds. Each poll waits for its previous request to finish on slower links. Pause stops new screen requests. Some apps omit media titles. **DRM-protected video**, including Netflix, can appear black in ADB captures while playing normally on the TV. The dark-screen hint is a heuristic.
 
 Settings shows Heim status separately from Android's screen timeout and screensaver. If status is unavailable, check the TV's tailnet address, port and token. ADB controls and settings can still work independently.
 
