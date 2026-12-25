@@ -1,0 +1,50 @@
+[
+  {
+    "nanoid": "sample-channel-5",
+    "name": "Channel 5",
+    "sources": {
+      "streams": [
+        "https://streams.example.com/channel5/master.m3u8"
+      ]
+    },
+    "isGeoBlocked": false
+  },
+  {
+    "nanoid": "sample-3hd",
+    "name": "3HD",
+    "sources": {
+      "streams": [
+        "https://streams.example.com/3hd/playlist.m3u8"
+      ]
+    },
+    "isGeoBlocked": false
+  },
+  {
+    "nanoid": "sample-alpha",
+    "name": "Alpha TV",
+    "sources": {
+      "streams": [
+        "https://streams.example.com/alpha/playlist.m3u8"
+      ]
+    },
+    "isGeoBlocked": true
+  },
+  {
+    "nanoid": "sample-zeta",
+    "name": "Zeta TV",
+    "sources": {
+      "streams": [
+        "https://streams.example.com/zeta/playlist.m3u8"
+      ]
+    },
+    "isGeoBlocked": false
+  },
+  {
+    "nanoid": "sample-youtube-only",
+    "name": "YouTube Only Channel",
+    "sources": {
+      "streams": []
+    },
+    "isGeoBlocked": false
+  }
+]

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heim · TV Remote</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <h1><span class="logo" data-icon="heim"></span>Heim</h1>
+      <span class="device">TV</span>
+      <nav hidden>
+        <span id="dry" hidden><i data-icon="flask"></i>Dry run</span>
+        <button id="settings" aria-label="Settings"><i data-icon="gear"></i><span>Settings</span></button>
+        <button id="logout" class="plain" aria-label="Sign out" title="Sign out"><i data-icon="logout"></i></button>
+      </nav>
+    </div>
+  </header>
+
+  <form id="login" class="card" hidden>
+    <h2>Sign in to control the TV</h2>
+    <label for="password">Dashboard password</label>
+    <input id="password" type="password" required autocomplete="current-password">
+    <button class="primary">Sign in</button>
+    <small role="alert"></small>
+  </form>
+
+  <main class="wrap" hidden>
+    <section class="card screen">
+      <div class="row">
+        <h2><i data-icon="tv"></i>Screen</h2>
+        <span id="status">Connecting</span>
+        <button id="pause"><i data-icon="pause"></i>Pause</button>
+      </div>
+      <div id="frame">
+        <img alt="Latest TV screen capture" hidden>
+        <span id="hint">Getting the TV screen…</span>
+      </div>
+      <div class="details">
+        <div><i data-icon="layers"></i><div>Foreground app<strong id="foreground">—</strong></div></div>
+        <div><i data-icon="music"></i><div>Now playing<strong id="playing">—</strong></div></div>
+      </div>
+    </section>
+
+    <section class="card remote">
+      <h2><i data-icon="remote"></i>Remote</h2>
+      <div class="pad">
+        <button data-key="up" aria-label="Up"><i data-icon="up"></i></button>
+        <button data-key="left" aria-label="Left"><i data-icon="left"></i></button>
+        <button data-key="ok" class="primary" title="Hold for menu" aria-keyshortcuts="Shift+Enter">OK</button>
+        <button data-key="right" aria-label="Right"><i data-icon="right"></i></button>
+        <button data-key="down" aria-label="Down"><i data-icon="down"></i></button>
+      </div>
+      <div class="pair">
+        <button data-key="back"><i data-icon="back"></i>Back</button>
+        <button data-key="home"><i data-icon="home"></i>Home</button>
+        <button data-key="menu" id="menu" title="Long-press Select"><span aria-hidden="true">⋯</span>Menu</button>
+      </div>
+      <div class="volume">
+        <button data-key="quieter" aria-label="Volume down"><i data-icon="minus"></i></button>
+        <span>Volume</span>
+        <button data-key="louder" aria-label="Volume up"><i data-icon="plus"></i></button>
+        <button data-key="mute" aria-label="Mute" title="Mute"><i data-icon="mute"></i></button>
+      </div>
+    </section>
+
+    <section class="card apps">
+      <div class="row">
+        <h2><i data-icon="grid"></i>Apps</h2>
+        <span id="count"></span>
+        <button id="refresh" class="plain" title="Refresh apps" aria-label="Refresh apps"><i data-icon="refresh"></i></button>
+      </div>
+      <div id="apps"></div>
+    </section>
+  </main>
+
+  <dialog>
+    <div class="row">
+      <h2><i data-icon="gear"></i>Settings</h2>
+      <button id="close" class="plain" aria-label="Close"><i data-icon="close"></i></button>
+    </div>
+    <p id="loading">Reading settings…</p>
+    <div id="options" hidden>
+      <label>Screen timeout<select id="timeout"></select></label>
+      <label>Screensaver<input type="checkbox" id="saver"></label>
+      <h3>Heim status</h3>
+      <dl></dl>
+    </div>
+    <button id="reboot"><i data-icon="refresh"></i>Reboot TV</button>
+    <output></output>
+  </dialog>
+  <output id="message"></output>
+</body>
+</html>
